@@ -3,7 +3,6 @@ import Sailfish.Silica 1.0
 
 Page {
     id: checkSolutionsPage
-    allowedOrientations: Orientation.All
 
     property color primaryColor: "#13335A"
     property color secondaryColor: "#DAECEC"

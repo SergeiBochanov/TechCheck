@@ -3,7 +3,6 @@ import Sailfish.Silica 1.0
 
 Page {
     id: welcomePage
-    allowedOrientations: Orientation.All
 
     property color primaryColor: "#13335A"
     property color backgroundColor: "white"

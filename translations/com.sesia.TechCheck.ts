@@ -4,28 +4,28 @@
 <context>
     <name>AssignmentViewPage</name>
     <message>
-        <location filename="../qml/pages/AssignmentViewPage.qml" line="24"/>
+        <location filename="../qml/pages/AssignmentViewPage.qml" line="23"/>
         <source>Дискретная математика.
 Контрольная работа №2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AssignmentViewPage.qml" line="48"/>
+        <location filename="../qml/pages/AssignmentViewPage.qml" line="47"/>
         <source>Ваш вариант: 24</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AssignmentViewPage.qml" line="58"/>
+        <location filename="../qml/pages/AssignmentViewPage.qml" line="57"/>
         <source>Осталось времени: 00:22:43</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AssignmentViewPage.qml" line="158"/>
+        <location filename="../qml/pages/AssignmentViewPage.qml" line="157"/>
         <source>Содержание задания</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AssignmentViewPage.qml" line="171"/>
+        <location filename="../qml/pages/AssignmentViewPage.qml" line="170"/>
         <source>Завершить</source>
         <translation type="unfinished"></translation>
     </message>
@@ -33,12 +33,12 @@
 <context>
     <name>CameraSubmissionPage</name>
     <message>
-        <location filename="../qml/pages/CameraSubmissionPage.qml" line="24"/>
+        <location filename="../qml/pages/CameraSubmissionPage.qml" line="23"/>
         <source>Убедитесь, что все записи четко видны перед отправкой</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/CameraSubmissionPage.qml" line="47"/>
+        <location filename="../qml/pages/CameraSubmissionPage.qml" line="46"/>
         <source>Превью камеры</source>
         <translation type="unfinished"></translation>
     </message>

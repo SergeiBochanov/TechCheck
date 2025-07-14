@@ -3,7 +3,6 @@ import Sailfish.Silica 1.0
 
 Page {
     id: cameraSubmissionPage
-    allowedOrientations: Orientation.All
 
     Rectangle {
         anchors.fill: parent

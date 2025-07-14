@@ -3,7 +3,6 @@ import Sailfish.Silica 1.0
 
 Page {
     id: assignmentViewPage
-    allowedOrientations: Orientation.All
 
     Rectangle {
         anchors.fill: parent

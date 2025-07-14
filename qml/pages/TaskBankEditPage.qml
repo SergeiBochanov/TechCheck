@@ -3,7 +3,6 @@ import Sailfish.Silica 1.0
 
 Page {
     id: bankPage
-    allowedOrientations: Orientation.All
 
     property color primaryColor: "#13335A"
     property color secondaryColor: "#DAECEC"
@@ -507,7 +506,7 @@ Page {
 
                 MouseArea {
                     anchors.fill: parent
-                    onClicked: activeMenuIndex = 0
+                    onClicked: pageStack.push(Qt.resolvedUrl("UploadTasksPage.qml"))
                 }
             }
 

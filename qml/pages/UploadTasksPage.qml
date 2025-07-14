@@ -4,7 +4,6 @@ import Qt.labs.folderlistmodel 2.1
 
 Page {
     id: uploadPage
-    allowedOrientations: Orientation.All
 
     property color primaryColor: "#13335A"
     property color secondaryColor: "#DAECEC"

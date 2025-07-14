@@ -5,5 +5,5 @@ ApplicationWindow {
     objectName: "applicationWindow"
     initialPage: Qt.resolvedUrl("pages/MainPage.qml")
     cover: Qt.resolvedUrl("cover/DefaultCoverPage.qml")
-    allowedOrientations: defaultAllowedOrientations
+    allowedOrientations: Orientation.Portrait
 }
