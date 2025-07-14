@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+X-Nemo-Application-Type=silica-qt5
+Icon=com.sesia.TechCheck
+Exec=/usr/bin/com.sesia.TechCheck
+Name=TechCheck
+Name[ru]=ТехЧек
+
+[X-Application]
+Permissions=Camera;UserDirs
+OrganizationName=com.sesia
+ApplicationName=TechCheck
+ExecDBus=/usr/bin/com.sesia.TechCheck
