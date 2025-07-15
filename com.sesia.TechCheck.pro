@@ -25,7 +25,7 @@ HEADERS += \
     src/checkinquery.h
 
 DISTFILES += \
-    qml/pages/TempMenu.qml \
+    qml/loaders/BottomMenu.qml \
     rpm/com.sesia.TechCheck.spec \
 
 AURORAAPP_ICONS = 86x86 108x108 128x128 172x172
