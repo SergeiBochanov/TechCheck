@@ -7,7 +7,7 @@ Name=TechCheck
 Name[ru]=ТехЧек
 
 [X-Application]
-Permissions=Camera;UserDirs
+Permissions=Camera;UserDirs;Internet
 OrganizationName=com.sesia
 ApplicationName=TechCheck
 ExecDBus=/usr/bin/com.sesia.TechCheck

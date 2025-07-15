@@ -8,6 +8,7 @@ PKGCONFIG += \
 SOURCES += \
     src/accountquery.cpp \
     src/appsettings.cpp \
+    src/bankquery.cpp \
     src/fileuploader.cpp \
     src/listsquery.cpp \
     src/main.cpp \
@@ -15,10 +16,12 @@ SOURCES += \
 HEADERS += \
     src/accountquery.h \
     src/appsettings.h \
+    src/bankquery.h \
     src/fileuploader.h \
     src/listsquery.h
 
 DISTFILES += \
+    qml/pages/FolderContentsPage.qml \
     qml/pages/TempMenu.qml \
     rpm/com.sesia.TechCheck.spec \
 

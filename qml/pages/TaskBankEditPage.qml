@@ -507,7 +507,7 @@ Page {
 
                 MouseArea {
                     anchors.fill: parent
-                    onClicked: activeMenuIndex = 0
+                    onClicked: pageStack.push(Qt.resolvedUrl("UploadTasksPage.qml"))
                 }
             }
 

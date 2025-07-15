@@ -22,6 +22,7 @@ Page {
     property bool showConfirmationDialog: false
     property bool showDeleteFileDialog: false
     property bool showNoFilesError: false
+    property bool isUploading: false
 
     ListModel {
         id: selectedFilesModel
@@ -37,12 +38,26 @@ Page {
     }
 
     function validateAndUpload() {
+        if (isUploading) return;
+
         showSubjectError = selectedSubject === ""
         showTopicError = topicName === ""
 
         if (!showSubjectError && !showTopicError) {
             if (hasFiles) {
-                showConfirmationDialog = true
+                var filePaths = []
+                for (var i = 0; i < selectedFilesModel.count; i++) {
+                    filePaths.push(selectedFilesModel.get(i).filePath)
+                }
+
+                if (fileUploader) {
+                    isUploading = true
+                    fileUploader.subjectName = selectedSubject
+                    fileUploader.uploadFiles(filePaths, topicName)
+                    showConfirmationDialog = false
+                } else {
+                    console.warn("fileUploader не подключён")
+                }
             } else {
                 showNoFilesError = true
             }
@@ -50,15 +65,19 @@ Page {
     }
 
     Component.onCompleted: {
-        fileUploader.uploadSuccess.connect(function() {
-            console.log("Файлы успешно загружены")
-            selectedFilesModel.clear()
-            topicName = ""
-        })
+        if (fileUploader) {
+            fileUploader.uploadSuccess.connect(function() {
+                console.log("Файлы успешно загружены")
+                selectedFilesModel.clear()
+                topicName = ""
+                isUploading = false
+            })
 
-        fileUploader.uploadFailed.connect(function(error) {
-            console.error("Ошибка загрузки файлов: " + error)
-        })
+            fileUploader.uploadFailed.connect(function(error) {
+                console.error("Ошибка загрузки файлов: " + error)
+                isUploading = false
+            })
+        }
     }
 
     Component {
@@ -109,10 +128,21 @@ Page {
                             if (model.fileIsDir) {
                                 fileDialog.currentFolder = model.filePath
                             } else {
-                                selectedFilesModel.append({
-                                    filePath: model.filePath,
-                                    fileName: model.fileName
-                                })
+                                var alreadyExists = false
+                                for (var i = 0; i < selectedFilesModel.count; i++) {
+                                    if (selectedFilesModel.get(i).filePath === model.filePath) {
+                                        alreadyExists = true
+                                        break
+                                    }
+                                }
+
+                                if (!alreadyExists) {
+                                    selectedFilesModel.append({
+                                        filePath: model.filePath,
+                                        fileName: model.fileName
+                                    })
+                                }
+
                                 fileDialog.accept()
                             }
                         }
@@ -447,75 +477,84 @@ Page {
                 height: scaledSize(10)
             }
 
-            ListView {
-                id: fileList
+            Rectangle {
+                id: filesContainer
                 width: parent.width
-                height: hasFiles ? Math.min(selectedFilesModel.count * scaledSize(220), scaledSize(660)) : 0
-                model: selectedFilesModel
-                visible: hasFiles
+                height: mainContent.height - (topicContainer.y + topicContainer.height) - footer.height - scaledSize(50)
                 clip: true
+                visible: hasFiles
+                color: "transparent"
 
-                delegate: Rectangle {
-                    width: fileList.width
-                    height: scaledSize(217)
-                    radius: scaledSize(20)
-                    border.color: primaryColor
-                    border.width: 3
-                    anchors.margins: Theme.paddingSmall * scaleFactor
+                SilicaListView {
+                    id: fileList
+                    anchors.fill: parent
+                    model: selectedFilesModel
                     clip: true
+                    spacing: Theme.paddingSmall * scaleFactor
+                    interactive: contentHeight > height
 
-                    Row {
-                        anchors.fill: parent
-                        anchors.margins: Theme.paddingLarge * scaleFactor
-                        spacing: Theme.paddingLarge * scaleFactor
+                    delegate: Rectangle {
+                        width: fileList.width
+                        height: scaledSize(180)
+                        radius: scaledSize(20)
+                        border.color: primaryColor
+                        border.width: 3
+                        anchors.margins: Theme.paddingSmall * scaleFactor
+                        clip: true
 
-                        Item {
-                            width: scaledSize(160)
-                            height: parent.height
+                        Row {
+                            anchors.fill: parent
+                            anchors.margins: Theme.paddingLarge * scaleFactor
+                            spacing: Theme.paddingLarge * scaleFactor
+
+                            Item {
+                                width: scaledSize(160)
+                                height: parent.height
+
+                                Image {
+                                    source: "../assets/pdf_icon.png"
+                                    width: parent.width
+                                    height: width
+                                    anchors.centerIn: parent
+                                }
+                            }
+
+                            Column {
+                                width: parent.width * 0.5
+                                height: parent.height
+                                spacing: Theme.paddingSmall * scaleFactor
+
+                                Label {
+                                    text: model.fileName
+                                    color: primaryColor
+                                    font.pixelSize: scaledSize(20)
+                                    elide: Text.ElideRight
+                                    width: parent.width
+                                }
+
+                                Label {
+                                    text: "Файл #" + (index + 1)
+                                    color: textColor
+                                    font.pixelSize: scaledSize(20)
+                                }
+                            }
 
                             Image {
-                                source: "../assets/pdf_icon.png"
-                                width: parent.width
+                                source: "../assets/trash_icon.png"
+                                width: scaledSize(62)
                                 height: width
-                                anchors.centerIn: parent
-                            }
-                        }
+                                anchors.verticalCenter: parent.verticalCenter
 
-                        Column {
-                            width: parent.width * 0.5
-                            height: parent.height
-                            spacing: Theme.paddingSmall * scaleFactor
-
-                            Label {
-                                text: model.fileName
-                                color: primaryColor
-                                font.pixelSize: scaledSize(20)
-                            }
-
-                            Label {
-                                text: "Файл #" + (index + 1)
-                                color: textColor
-                                font.pixelSize: scaledSize(20)
-                            }
-                        }
-
-                        Image {
-                            source: "../assets/trash_icon.png"
-                            width: scaledSize(62)
-                            height: width
-                            anchors.verticalCenter: parent.verticalCenter
-
-                            MouseArea {
-                                anchors.fill: parent
-                                onClicked: {
-                                    selectedFilesModel.remove(index)
+                                MouseArea {
+                                    anchors.fill: parent
+                                    onClicked: {
+                                        selectedFilesModel.remove(index)
+                                    }
                                 }
                             }
                         }
                     }
                 }
-
-                Behavior on height { NumberAnimation { duration: 200 } }
             }
         }
 
@@ -543,18 +582,19 @@ Page {
         }
 
         Rectangle {
+            id: uploadButton
             width: parent.width * 0.94
             height: scaledSize(93)
             radius: scaledSize(24)
-            color: primaryColor
+            color: isUploading ? Qt.darker(primaryColor, 1.2) : primaryColor
             anchors {
                 horizontalCenter: parent.horizontalCenter
                 bottom: parent.top
                 bottomMargin: Theme.paddingLarge * scaleFactor
             }
+            opacity: isUploading ? 0.7 : 1.0
 
             Label {
-
                 text: "Загрузить"
                 anchors.centerIn: parent
                 color: "white"
@@ -567,7 +607,19 @@ Page {
 
             MouseArea {
                 anchors.fill: parent
+                enabled: !isUploading
                 onClicked: validateAndUpload()
+            }
+
+            BusyIndicator {
+                anchors {
+                    right: parent.right
+                    rightMargin: Theme.paddingLarge * scaleFactor
+                    verticalCenter: parent.verticalCenter
+                }
+                size: BusyIndicatorSize.Small
+                running: isUploading
+                visible: isUploading
             }
         }
 
