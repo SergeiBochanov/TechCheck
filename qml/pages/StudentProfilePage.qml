@@ -469,6 +469,7 @@ Page {
                             mainColumn.children=[]
                             showLogoutDialog = false
                             footer.children=[]
+                            pageStack.replace(Qt.resolvedUrl("LoginFormPage.qml"))
                         }
                     }
                 }
