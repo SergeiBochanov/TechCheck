@@ -10,6 +10,7 @@ QT += multimedia
 SOURCES += \
     src/accountquery.cpp \
     src/appsettings.cpp \
+    src/bankquery.cpp \
     src/camerahandler.cpp \
     src/fileuploader.cpp \
     src/listsquery.cpp \
@@ -18,11 +19,13 @@ SOURCES += \
 HEADERS += \
     src/accountquery.h \
     src/appsettings.h \
+    src/bankquery.h \
     src/camerahandler.h \
     src/fileuploader.h \
     src/listsquery.h
 
 DISTFILES += \
+    qml/pages/FolderContentsPage.qml \
     rpm/com.sesia.TechCheck.spec \
 
 AURORAAPP_ICONS = 86x86 108x108 128x128 172x172
