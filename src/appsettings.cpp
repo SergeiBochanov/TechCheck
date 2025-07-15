@@ -22,10 +22,15 @@ QString AppSettings::userGroup() const {
     return settings.value("user_group", "").toString();
 }
 
+QString AppSettings::userGroupId() const {
+    return settings.value("user_group_id", "").toString();
+}
+
 void AppSettings::reload() {
     emit userIdChanged();
     emit userRoleChanged();
     emit userFioChanged();
     emit userEmailChanged();
     emit userGroupChanged();
+    emit userGroupIdChanged();
 }

@@ -12,6 +12,7 @@ class AppSettings : public QObject
     Q_PROPERTY(QString userFio READ userFio NOTIFY userFioChanged)
     Q_PROPERTY(QString userEmail READ userEmail NOTIFY userEmailChanged)
     Q_PROPERTY(QString userGroup READ userGroup NOTIFY userGroupChanged)
+    Q_PROPERTY(QString userGroupId READ userGroup NOTIFY userGroupChanged)
 
 public:
     explicit AppSettings(QObject *parent = nullptr);
@@ -21,6 +22,7 @@ public:
     QString userFio() const;
     QString userEmail() const;
     QString userGroup() const;
+    QString userGroupId() const;
 
     Q_INVOKABLE void reload();
 
@@ -30,6 +32,7 @@ signals:
     void userFioChanged();
     void userEmailChanged();
     void userGroupChanged();
+    void userGroupIdChanged();
 
 private:
     QSettings settings;
