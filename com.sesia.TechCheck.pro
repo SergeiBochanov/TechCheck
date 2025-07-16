@@ -15,7 +15,8 @@ SOURCES += \
     src/fileuploader.cpp \
     src/listsquery.cpp \
     src/checkinquery.cpp \
-    src/roomquery.cpp
+    src/roomquery.cpp \
+    src/downloader.cpp \
     src/main.cpp
 
 HEADERS += \
@@ -24,7 +25,10 @@ HEADERS += \
     src/bankquery.h \
     src/camerahandler.h \
     src/fileuploader.h \
-    src/listsquery.h
+    src/checkinquery.h \
+    src/roomquery.h \
+    src/listsquery.h \
+    src/downloader.h
 
 DISTFILES += \
     rpm/com.sesia.TechCheck.spec \

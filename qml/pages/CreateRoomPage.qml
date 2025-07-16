@@ -1,5 +1,6 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import org.nemomobile.notifications 1.0
 
 Page {
     id: createRoomPage
@@ -26,6 +27,17 @@ Page {
 
     property real scaleFactor: Math.min(width / 576, height / 1280)
     property int baseFontSize: 16 * scaleFactor
+
+    Notification {
+        id: toast
+        isTransient: true
+        appIcon: "icon-launcher"
+    }
+
+    function showToast(message) {
+        toast.previewBody = message
+        toast.publish()
+    }
 
     function scaledSize(baseSize) {
         return Math.round(baseSize * scaleFactor)
@@ -559,9 +571,32 @@ Page {
             anchors.fill: parent
             enabled: createdRoomCode !== ""
             onClicked: {
-                console.log("Закрываем комнату и скачиваем PDF...");
-                // TODO: Вызови здесь метод для завершения комнаты и скачивания PDF
-                // Например: roomQuery.closeRoomAndDownload(createdRoomCode)
+                console.log("Закрываем комнату и скачиваем PDF...")
+
+                var settings = appSettings // если используется обёртка
+                var roomOwnerId = settings.value("room_owner_id")
+                var roomSubjectId = settings.value("room_subject_id")
+                var roomThemeId = settings.value("room_theme_id")
+
+                if (!roomOwnerId || !roomSubjectId || !roomThemeId) {
+                    showToast("Не удалось получить параметры комнаты.")
+                    return
+                }
+
+                var folderName = roomOwnerId + "_" + roomThemeId
+                var url = "https://practiceserverrepo.onrender.com/folders/" + folderName + "/download"
+                var savePath = "/home/defaultuser/Documents/" + folderName + ".pdf"
+
+                showToast("Загрузка началась")
+
+                Downloader.download(url, savePath, function(success) {
+                    if (success) {
+                        showToast("Загрузка завершена")
+                        pageStack.replace(Qt.resolvedUrl("CreateRoomPage.qml"))
+                    } else {
+                        showToast("Ошибка загрузки файла")
+                    }
+                })
             }
         }
     }

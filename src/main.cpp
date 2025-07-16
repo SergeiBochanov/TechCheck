@@ -7,6 +7,7 @@
 #include "bankquery.h"
 #include "roomquery.h"
 #include "checkinquery.h"
+#include "downloader.h"
 
 int main(int argc, char *argv[])
 {
@@ -18,6 +19,7 @@ int main(int argc, char *argv[])
 
     QString documentsPath = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
     QNetworkAccessManager* manager = new QNetworkAccessManager();
+
     AccountQuery* accountQuery = new AccountQuery(manager, view.data());
     CheckInQuery* checkInQuery = new CheckInQuery(manager, view.data());
     ListsQuery* listsQuery = new ListsQuery(manager, view.data());
@@ -25,11 +27,11 @@ int main(int argc, char *argv[])
     FileUploader* fileUploader = new FileUploader(manager, view.data());
     BankQuery* bankQuery = new BankQuery(manager, view.data());
     RoomQuery* roomQuery = new RoomQuery(manager, view.data());
+    Downloader* downloader = new Downloader(view.data());
 
     fileUploader->setListsQuery(listsQuery);
 
     view->rootContext()->setContextProperty("documentPath", documentsPath);
-
     view->rootContext()->setContextProperty("accountQuery", accountQuery);
     view->rootContext()->setContextProperty("checkInQuery", checkInQuery);
     view->rootContext()->setContextProperty("listsQuery", listsQuery);
@@ -37,6 +39,7 @@ int main(int argc, char *argv[])
     view->rootContext()->setContextProperty("fileUploader", fileUploader);
     view->rootContext()->setContextProperty("bankQuery", bankQuery);
     view->rootContext()->setContextProperty("roomQuery", roomQuery);
+    view->rootContext()->setContextProperty("downloader", downloader);
 
     view->setSource(Aurora::Application::pathTo(QStringLiteral("qml/TechCheck.qml")));
     view->show();
