@@ -1,6 +1,10 @@
-#pragma once
+#ifndef DOWNLOADER_H
+#define DOWNLOADER_H
+
 #include <QObject>
 #include <QNetworkAccessManager>
+#include <QNetworkReply>
+#include <QFile>
 #include <QJSValue>
 
 class Downloader : public QObject {
@@ -8,8 +12,10 @@ class Downloader : public QObject {
 public:
     explicit Downloader(QObject *parent = nullptr);
 
-    Q_INVOKABLE void download(const QString &url, const QString &savePath, QJSValue callback);
+    Q_INVOKABLE void getFolderIdAndDownload(const QString &roomCode, const QString &saveDir, QJSValue callback);
 
 private:
-    QNetworkAccessManager m_manager;
+    QNetworkAccessManager *manager;
 };
+
+#endif

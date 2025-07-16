@@ -573,28 +573,21 @@ Page {
             onClicked: {
                 console.log("Закрываем комнату и скачиваем PDF...")
 
-                var settings = appSettings // если используется обёртка
-                var roomOwnerId = settings.value("room_owner_id")
-                var roomSubjectId = settings.value("room_subject_id")
-                var roomThemeId = settings.value("room_theme_id")
+                var code = createdRoomCode
 
-                if (!roomOwnerId || !roomSubjectId || !roomThemeId) {
-                    showToast("Не удалось получить параметры комнаты.")
+                if (!code) {
+                    showToast("Код комнаты не указан")
                     return
                 }
 
-                var folderName = roomOwnerId + "_" + roomThemeId
-                var url = "https://practiceserverrepo.onrender.com/folders/" + folderName + "/download"
-                var savePath = "/home/defaultuser/Documents/" + folderName + ".pdf"
+                showToast("Запрос информации о комнате...")
 
-                showToast("Загрузка началась")
-
-                Downloader.download(url, savePath, function(success) {
+                downloader.getFolderIdAndDownload(code, "/home/defaultuser/Documents/", function(success) {
                     if (success) {
                         showToast("Загрузка завершена")
                         pageStack.replace(Qt.resolvedUrl("CreateRoomPage.qml"))
                     } else {
-                        showToast("Ошибка загрузки файла")
+                        showToast("Не удалось загрузить архив")
                     }
                 })
             }
