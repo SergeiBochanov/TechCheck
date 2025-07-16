@@ -26,6 +26,18 @@ QString AppSettings::userGroupId() const {
     return settings.value("user_group_id", "").toString();
 }
 
+QString AppSettings::roomThemeId() const {
+    return settings.value("room_theme_id", "").toString();
+}
+
+QString AppSettings::roomOwnerId() const {
+    return settings.value("room_owner_id", "").toString();
+}
+
+QString AppSettings::roomSubjectId() const {
+    return settings.value("room_subject_id", "").toString();
+}
+
 void AppSettings::reload() {
     emit userIdChanged();
     emit userRoleChanged();
@@ -33,4 +45,7 @@ void AppSettings::reload() {
     emit userEmailChanged();
     emit userGroupChanged();
     emit userGroupIdChanged();
+    emit roomThemeIdChanged();
+    emit roomOwnerIdChanged();
+    emit roomSubjectIdChanged();
 }
