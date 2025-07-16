@@ -3,6 +3,7 @@ import Sailfish.Silica 1.0
 
 Page {
     id: createRoomPage
+    allowedOrientations: Orientation.All
 
     property color primaryColor: "#13335A"
     property color secondaryColor: "#DAECEC"
@@ -20,8 +21,8 @@ Page {
     property bool showTimeError: false
     property bool showSubjectError: false
     property bool showTopicError: false
-    property bool showCodeWarning: false
     property bool showConfirmationDialog: false
+    property string createdRoomCode: ""
 
     property real scaleFactor: Math.min(width / 576, height / 1280)
     property int baseFontSize: 16 * scaleFactor
@@ -33,15 +34,54 @@ Page {
     function validateAndComplete() {
         showSubjectError = selectedSubject === ""
         showTopicError = topicName === ""
-        showCodeWarning = roomCode.length < 6
 
-        if (!showSubjectError && !showTopicError && !showCodeWarning) {
+        if (!showSubjectError && !showTopicError) {
+            console.log("Данные корректны, показываем диалог подтверждения");
             showConfirmationDialog = true
+        } else {
+            console.log("Ошибка валидации: заполните все поля");
         }
     }
 
-    function isValidChar(c) {
-        return /^[a-zA-Z0-9]$/.test(c)
+    ListModel {
+        id: subjectsModel
+    }
+
+    ListModel {
+        id: foldersModel
+    }
+
+    Component.onCompleted: {
+        if (!bankQuery || !roomQuery || !listsQuery) {
+            console.error("Ошибка: Один из объектов bankQuery, roomQuery или listsQuery не определен!");
+            return;
+        }
+
+        roomQuery.roomCreated.connect(function(code) {
+            createdRoomCode = code;
+            roomCode = code;
+        });
+
+        roomQuery.roomCreationFailed.connect(function(error) {
+            console.log("Ошибка создания комнаты:", error);
+        });
+
+        bankQuery.subjectFoldersReceived.connect(function(folders) {
+            foldersModel.clear();
+            for (var i = 0; i < folders.length; i++) {
+                var folder = folders[i];
+                foldersModel.append({"name": folder.name, "id": folder.id});
+            }
+        });
+
+        listsQuery.subjectsListReceived.connect(function(subjects) {
+            subjectsModel.clear();
+            for (var i = 0; i < subjects.length; i++) {
+                subjectsModel.append({"name": subjects[i]});
+            }
+        });
+
+        listsQuery.fetchSubjectsList();
     }
 
     Rectangle {
@@ -86,10 +126,6 @@ Page {
         Column {
             width: parent.width
             spacing: 0
-
-            ListModel {
-                id: subjectsModel
-            }
 
             Rectangle {
                 id: subjectContainer
@@ -211,20 +247,12 @@ Page {
                                 selectedSubject = name
                                 subjectMenu.visible = false
                                 showSubjectError = false
+                                // Запрашиваем папки для выбранного предмета
+                                bankQuery.getSubjectFolders(appSettings.userId, selectedSubject)
                             }
                         }
                     }
                 }
-            }
-
-            Component.onCompleted: {
-                listsQuery.subjectsListReceived.connect(function(subjects) {
-                    subjectsModel.clear()
-                    for (var i = 0; i < subjects.length; i++) {
-                        subjectsModel.append({"name": subjects[i]})
-                    }
-                })
-                listsQuery.fetchSubjectsList()
             }
         }
 
@@ -255,33 +283,39 @@ Page {
                         }
                     }
 
-                    TextInput {
-                        id: topicInput
+                    Row {
                         width: parent.width
-                        height: scaledSize(40)
-                        text: topicName
-                        color: topicName === "" ? textColor : primaryColor
-                        font {
-                            family: "Montserrat"
-                            pixelSize: scaledSize(28)
-                            weight: Font.Medium
-                        }
-                        onTextChanged: {
-                            topicName = text
-                            if (text === "") {
-                                placeholderText = "Укажите название темы"
-                            } else {
-                                placeholderText = ""
-                                showTopicError = false
+                        spacing: Theme.paddingMedium * scaleFactor
+
+                        Label {
+                            id: topicLabel
+                            width: parent.width - scaledSize(80)
+                            text: topicName === "" ? "Выберите тему" : topicName
+                            color: topicName === "" ? textColor : primaryColor
+                            font {
+                                family: "Montserrat"
+                                pixelSize: scaledSize(28)
+                                weight: Font.Medium
                             }
+                            elide: Text.ElideRight
+                            anchors.verticalCenter: parent.verticalCenter
                         }
-                        Text {
-                            id: placeholder
-                            text: "Укажите название темы"
-                            color: textColor
-                            visible: topicInput.text === ""
-                            font: topicInput.font
+
+                        Image {
+                            source: "../assets/dropdown.png"
+                            width: scaledSize(70)
+                            height: width
+                            rotation: 90
+                            anchors.verticalCenter: parent.verticalCenter
                         }
+                    }
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: {
+                        topicMenu.visible = !topicMenu.visible
+                        showTopicError = false
                     }
                 }
             }
@@ -300,6 +334,55 @@ Page {
                 }
                 leftPadding: Theme.paddingLarge * scaleFactor
                 visible: showTopicError && topicName === ""
+            }
+
+            Rectangle {
+                id: topicMenu
+                width: topicContainer.width
+                height: visible ? Math.min(topicList.contentHeight + Theme.paddingMedium * 2 * scaleFactor, scaledSize(300)) : 0
+                radius: scaledSize(20)
+                color: "white"
+                border.color: primaryColor
+                border.width: 2
+                visible: false
+                anchors.left: topicContainer.left
+
+                Behavior on height { NumberAnimation { duration: 200 } }
+
+                ListView {
+                    id: topicList
+                    anchors {
+                        fill: parent
+                        margins: Theme.paddingMedium * scaleFactor
+                    }
+                    clip: true
+                    model: foldersModel
+
+                    delegate: Rectangle {
+                        width: topicMenu.width - Theme.paddingMedium * 2 * scaleFactor
+                        height: scaledSize(60)
+                        color: "transparent"
+
+                        Label {
+                            text: name
+                            color: primaryColor
+                            font {
+                                family: "Montserrat"
+                                pixelSize: scaledSize(24)
+                            }
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: {
+                                topicName = name
+                                topicMenu.visible = false
+                                showTopicError = false
+                            }
+                        }
+                    }
+                }
             }
         }
 
@@ -389,109 +472,63 @@ Page {
         }
 
         Column {
-                    width: parent.width
-                    spacing: scaledSize(15)
+            width: parent.width
+            spacing: scaledSize(15)
 
-                    Label {
-                        text: "Ваш код:"
-                        color: primaryColor
-                        font {
-                            family: "Montserrat"
-                            pixelSize: scaledSize(28)
-                            weight: Font.Bold
-                        }
-                    }
+            Label {
+                text: "Ваш код:"
+                color: primaryColor
+                font {
+                    family: "Montserrat"
+                    pixelSize: scaledSize(28)
+                    weight: Font.Bold
+                }
+            }
 
-                    Rectangle {
-                        id: codeFrame
-                        width: parent.width
-                        height: scaledSize(125)
-                        radius: scaledSize(20)
-                        border.color: primaryColor
-                        border.width: 4
-                        color: "transparent"
+            Rectangle {
+                id: codeFrame
+                width: parent.width
+                height: scaledSize(125)
+                radius: scaledSize(20)
+                border.color: primaryColor
+                border.width: 4
+                color: "transparent"
 
-                        MouseArea {
-                            anchors.fill: parent
-                            onClicked: codeInput.forceActiveFocus()
-                        }
+                Row {
+                    anchors.centerIn: parent
+                    spacing: scaledSize(10)
 
-                        Item {
-                            anchors.centerIn: parent
-                            width: parent.width - Theme.paddingLarge * 2 * scaleFactor
-                            height: scaledSize(80)
+                    Repeater {
+                        model: 6
+                        delegate: Column {
+                            spacing: scaledSize(5)
+                            width: scaledSize(40)
 
-                            Row {
-                                anchors.centerIn: parent
-                                spacing: scaledSize(10)
-
-                                Repeater {
-                                    model: 6
-                                    delegate: Column {
-                                        spacing: scaledSize(5)
-                                        width: scaledSize(40)
-
-                                        Label {
-                                            width: parent.width
-                                            height: scaledSize(64)
-                                            horizontalAlignment: Text.AlignHCenter
-                                            verticalAlignment: Text.AlignVCenter
-                                            text: roomCode.length > index ? roomCode.charAt(index) : "✕"
-                                            color: primaryColor
-                                            font {
-                                                family: "Montserrat"
-                                                pixelSize: scaledSize(64)
-                                                weight: Font.Bold
-                                            }
-                                        }
-
-                                        Rectangle {
-                                            width: scaledSize(20)
-                                            height: scaledSize(4)
-                                            color: roomCode.length > index ? primaryColor : "transparent"
-                                            anchors.horizontalCenter: parent.horizontalCenter
-                                        }
-                                    }
+                            Label {
+                                width: parent.width
+                                height: scaledSize(64)
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                                text: roomCode.length > index ? roomCode.charAt(index) : "✕"
+                                color: primaryColor
+                                font {
+                                    family: "Montserrat"
+                                    pixelSize: scaledSize(64)
+                                    weight: Font.Bold
                                 }
                             }
 
-                            TextInput {
-                                id: codeInput
-                                anchors.fill: parent
-                                color: "transparent"
-                                font.pixelSize: 1
-                                maximumLength: 6
-                                readOnly: true
-                                validator: RegExpValidator { regExp: /[a-zA-Z0-9]{0,6}/ }
-                                onTextChanged: {
-                                    var filtered = ""
-                                    for (var i = 0; i < text.length; i++) {
-                                        if (isValidChar(text.charAt(i))) {
-                                            filtered += text.charAt(i)
-                                        }
-                                    }
-                                    if (filtered !== text) {
-                                        text = filtered
-                                        return
-                                    }
-                                    roomCode = text
-                                    showCodeWarning = false
-                                }
+                            Rectangle {
+                                width: scaledSize(20)
+                                height: scaledSize(4)
+                                color: roomCode.length > index ? primaryColor : "transparent"
+                                anchors.horizontalCenter: parent.horizontalCenter
                             }
-                        }
-                    }
-
-                    Label {
-                        id: codeWarning
-                        text: "Не менее 6 символов"
-                        color: warningColor
-                        visible: showCodeWarning
-                        font {
-                            family: "Montserrat"
-                            pixelSize: scaledSize(20)
                         }
                     }
                 }
+            }
+        }
     }
 
     Rectangle {
@@ -523,7 +560,7 @@ Page {
             }
 
             Label {
-                text: "Завершить"
+                text: "Создать комнату"
                 anchors.centerIn: parent
                 color: "white"
                 font {
@@ -535,10 +572,12 @@ Page {
 
             MouseArea {
                 anchors.fill: parent
-                onClicked: validateAndComplete()
+                onClicked: {
+                    console.log("Нажата кнопка 'Завершить'");
+                    validateAndComplete();
+                }
             }
         }
-
         Row {
             anchors {
                 fill: parent
@@ -841,8 +880,11 @@ Page {
                     MouseArea {
                         anchors.fill: parent
                         onClicked: {
-                            console.log("Комната создана с кодом:", roomCode)
-                            showConfirmationDialog = false
+                            console.log("Подтверждено создание комнаты");
+                            roomQuery.createRoom(selectedSubject, topicName,
+                                               parseInt(workTime), "",
+                                               appSettings.userId);
+                            showConfirmationDialog = false;
                         }
                     }
                 }

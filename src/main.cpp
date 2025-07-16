@@ -5,6 +5,7 @@
 #include "appsettings.h"
 #include "fileuploader.h"
 #include "bankquery.h"
+#include "roomquery.h"
 
 int main(int argc, char *argv[])
 {
@@ -21,6 +22,7 @@ int main(int argc, char *argv[])
     AppSettings* appSettings = new AppSettings(view.data());
     FileUploader* fileUploader = new FileUploader(manager, view.data());
     BankQuery* bankQuery = new BankQuery(manager, view.data());
+    RoomQuery* roomQuery = new RoomQuery(manager, view.data());
 
     fileUploader->setListsQuery(listsQuery);
 
@@ -31,6 +33,7 @@ int main(int argc, char *argv[])
     view->rootContext()->setContextProperty("appSettings", appSettings);
     view->rootContext()->setContextProperty("fileUploader", fileUploader);
     view->rootContext()->setContextProperty("bankQuery", bankQuery);
+    view->rootContext()->setContextProperty("roomQuery", roomQuery);
 
     view->setSource(Aurora::Application::pathTo(QStringLiteral("qml/TechCheck.qml")));
     view->show();

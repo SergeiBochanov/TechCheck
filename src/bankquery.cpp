@@ -262,3 +262,33 @@ void BankQuery::getSubject(int subjectId) {
         reply->deleteLater();
     });
 }
+
+void BankQuery::getSubjectFolders(int ownerId, const QString &subjectName) {
+    QUrl url(QString("%1/subject/folders/%2/%3").arg(baseUrl()).arg(ownerId).arg(subjectName));
+    QNetworkRequest request(url);
+    QNetworkReply* reply = manager->get(request);
+
+    qDebug() << "Sending GET request to:" << url;
+
+    connect(reply, &QNetworkReply::finished, this, [this, reply]() {
+        if (reply->error() != QNetworkReply::NoError) {
+            qDebug() << "Error in getSubjectFolders:" << reply->errorString();
+            handleNetworkError(reply);
+            reply->deleteLater();
+            return;
+        }
+
+        QByteArray responseData = reply->readAll();
+        qDebug() << "Response from getSubjectFolders:" << responseData;
+
+        QJsonDocument doc = QJsonDocument::fromJson(responseData);
+        if (!doc.isArray()) {
+            qDebug() << "Invalid response format in getSubjectFolders";
+            emit errorOccurred("Неверный формат ответа на getSubjectFolders");
+        } else {
+            qDebug() << "Subject folders received successfully";
+            emit subjectFoldersReceived(doc.array());
+        }
+        reply->deleteLater();
+    });
+}
