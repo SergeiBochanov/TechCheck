@@ -13,11 +13,10 @@ class AppSettings : public QObject
     Q_PROPERTY(QString userEmail READ userEmail NOTIFY userEmailChanged)
     Q_PROPERTY(QString userGroup READ userGroup NOTIFY userGroupChanged)
     Q_PROPERTY(QString lastDownloadedFile READ lastDownloadedFile NOTIFY lastDownloadedFileChanged)
-    Q_PROPERTY(QString userGroupId READ userGroup NOTIFY userGroupChanged)
-    Q_PROPERTY(QString roomThemeId    READ roomThemeId    NOTIFY roomThemeIdChanged)
-    Q_PROPERTY(QString roomOwnerId    READ roomOwnerId    NOTIFY roomOwnerIdChanged)
-    Q_PROPERTY(QString roomSubjectId  READ roomSubjectId  NOTIFY roomSubjectIdChanged)
-
+    Q_PROPERTY(QString userGroupId READ userGroupId NOTIFY userGroupIdChanged)
+    Q_PROPERTY(QString roomThemeId READ roomThemeId NOTIFY roomThemeIdChanged)
+    Q_PROPERTY(QString roomOwnerId READ roomOwnerId NOTIFY roomOwnerIdChanged)
+    Q_PROPERTY(QString roomSubjectId READ roomSubjectId NOTIFY roomSubjectIdChanged)
 
 public:
     explicit AppSettings(QObject *parent = nullptr);

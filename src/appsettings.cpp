@@ -34,6 +34,7 @@ QString AppSettings::roomThemeId() const {
     return settings.value("room_theme_id", "").toString();
 }
 
+
 QString AppSettings::roomOwnerId() const {
     return settings.value("room_owner_id", "").toString();
 }

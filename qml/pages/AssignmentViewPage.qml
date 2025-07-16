@@ -65,16 +65,6 @@ Page {
                 spacing: Theme.paddingMedium
 
                 Label {
-                    text: qsTr("Ваш вариант: 24")
-                    color: "#13335A"
-                    font {
-                        family: "Montserrat"
-                        pixelSize: Theme.fontSizeMedium
-                        weight: Font.Bold
-                    }
-                }
-
-                Label {
                     text: qsTr("Осталось времени: 00:22:43")
                     color: "#13335A"
                     font {
@@ -269,7 +259,7 @@ Page {
                     MouseArea {
                         anchors.fill: parent
                         onClicked: {
-                            console.log("Кнопка Завершить нажата")
+                            pageStack.push(Qt.resolvedUrl("SendSolution.qml"))
                         }
                     }
                 }
