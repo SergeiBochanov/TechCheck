@@ -3,7 +3,6 @@ import Sailfish.Silica 1.0
 
 Page {
     id: loginPage
-    allowedOrientations: Orientation.All
 
     property color primaryColor: "#13335A"
     property color secondaryColor: "#DAECEC"
@@ -170,18 +169,6 @@ Page {
                     }
                     color: placeholderColor
                     font: passwordInput.font
-                }
-            }
-
-            Label {
-                text: "Забыли пароль?"
-                width: parent.width
-                horizontalAlignment: Text.AlignRight
-                color: linkColor
-                font {
-                    family: "Montserrat"
-                    pixelSize: scaledSize(20)
-                    weight: Font.Medium
                 }
             }
 

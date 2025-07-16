@@ -3,7 +3,6 @@ import Sailfish.Silica 1.0
 
 Page {
     id: profilePage
-    allowedOrientations: Orientation.All
 
     property color primaryColor: "#13335A"
     property color secondaryColor: "#DAECEC"
@@ -278,18 +277,7 @@ Page {
                     anchors.horizontalCenter: parent.horizontalCenter
 
                     Label {
-                        text: "Загрузить"
-                        width: parent.width
-                        horizontalAlignment: Text.AlignHCenter
-                        color: activeMenuIndex === 0 ? activeColor : inactiveColor
-                        font {
-                            family: "Montserrat"
-                            pixelSize: scaledSize(14)
-                        }
-                    }
-
-                    Label {
-                        text: "задания"
+                        text: "Загрузить \n задания"
                         width: parent.width
                         horizontalAlignment: Text.AlignHCenter
                         color: activeMenuIndex === 0 ? activeColor : inactiveColor
@@ -326,18 +314,7 @@ Page {
                     anchors.horizontalCenter: parent.horizontalCenter
 
                     Label {
-                        text: "Банк"
-                        width: parent.width
-                        horizontalAlignment: Text.AlignHCenter
-                        color: activeMenuIndex === 1 ? activeColor : inactiveColor
-                        font {
-                            family: "Montserrat"
-                            pixelSize: scaledSize(14)
-                        }
-                    }
-
-                    Label {
-                        text: "заданий"
+                        text: "Банк \n заданий"
                         width: parent.width
                         horizontalAlignment: Text.AlignHCenter
                         color: activeMenuIndex === 1 ? activeColor : inactiveColor
@@ -375,18 +352,7 @@ Page {
                     anchors.horizontalCenter: parent.horizontalCenter
 
                     Label {
-                        text: "Новая"
-                        width: parent.width
-                        horizontalAlignment: Text.AlignHCenter
-                        color: activeMenuIndex === 2 ? activeColor : inactiveColor
-                        font {
-                            family: "Montserrat"
-                            pixelSize: scaledSize(14)
-                        }
-                    }
-
-                    Label {
-                        text: "комната"
+                        text: "Новая \n комната"
                         width: parent.width
                         horizontalAlignment: Text.AlignHCenter
                         color: activeMenuIndex === 2 ? activeColor : inactiveColor
@@ -552,6 +518,7 @@ Page {
                             mainColumn.children = []
                             footer.children = []
                             showLogoutDialog = false
+                            pageStack.replace(Qt.resolvedUrl("LoginFormPage.qml"))
                         }
                     }
                 }

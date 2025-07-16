@@ -3,7 +3,6 @@ import Sailfish.Silica 1.0
 
 Page {
     id: getTaskPage
-    allowedOrientations: Orientation.All
 
     property color primaryColor: "#13335A"
     property color secondaryColor: "#DAECEC"
@@ -317,18 +316,7 @@ Page {
                     anchors.horizontalCenter: parent.horizontalCenter
 
                     Label {
-                        text: "Получить"
-                        width: parent.width
-                        horizontalAlignment: Text.AlignHCenter
-                        color: activeMenuIndex === 1 ? activeColor : inactiveColor
-                        font {
-                            family: "Montserrat"
-                            pixelSize: scaledSize(14)
-                        }
-                    }
-
-                    Label {
-                        text: "задание"
+                        text: "Получить \n задание"
                         width: parent.width
                         horizontalAlignment: Text.AlignHCenter
                         color: activeMenuIndex === 1 ? activeColor : inactiveColor

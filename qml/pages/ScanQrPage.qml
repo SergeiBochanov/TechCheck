@@ -1,9 +1,11 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import QtMultimedia 5.6
+import Amber.QrFilter 1.0
+import org.nemomobile.notifications 1.0
 
 Page {
     id: scanPage
-    allowedOrientations: Orientation.All
 
     property color primaryColor: "#13335A"
     property color secondaryColor: "#DAECEC"
@@ -12,10 +14,67 @@ Page {
     property color inactiveColor: "#888888"
     property color dividerColor: "#E0E0E0"
 
-    property int activeMenuIndex: 0 // "Получить задание" активно
+    property int activeMenuIndex: 0
 
     property real scaleFactor: Math.min(width / 576, height / 1280)
     property int baseFontSize: 16 * scaleFactor
+
+    property var lastSentTimes: ({})
+
+    Notification {
+        id: toast
+        isTransient: true
+        appIcon: "icon-launcher"
+    }
+
+    function showToast(message) {
+        toast.previewBody = message
+        toast.publish()
+    }
+
+    QrFilter {
+        id: qrFilter
+        active: true
+    }
+
+    Connections {
+        target: qrFilter
+
+        onResultChanged: {
+            if (qrFilter.result.length > 0) {
+                console.log("QR найден:", qrFilter.result)
+
+                var parts = qrFilter.result.split("-")
+
+                if (parts.length === 2) {
+                    var rowNumber = parseInt(parts[0])
+                    var seatNumber = parseInt(parts[1])
+                    var seatKey = rowNumber + "-" + seatNumber
+                    var now = new Date()
+                    var lastSentTime = scanPage.lastSentTimes[seatKey]
+
+                    if (lastSentTime && (now - lastSentTime) < 10 * 60 * 1000) {
+                        console.log("Не прошло 10 минут с последней отправки для этого места:", seatKey)
+                        showToast("Вы отмечены!")
+                        qrFilter.clearResult()
+                        return
+                    }
+
+                    var dateTimeString = now.toISOString()
+
+                    checkInQuery.checkInUser(dateTimeString, rowNumber, seatNumber)
+
+                    scanPage.lastSentTimes[seatKey] = now
+                    console.log("Отметка отправлена, время сохранено")
+                } else {
+                    console.error("Неверный формат QR-кода")
+                    showToast("Неверный формат QR-кода. Ожидается 'ряд-место'")
+                }
+
+                qrFilter.clearResult()
+            }
+        }
+    }
 
     function scaledSize(baseSize) {
         return Math.round(baseSize * scaleFactor)
@@ -47,77 +106,64 @@ Page {
                 }
                 spacing: scaledSize(100)
 
-                // Иконка списка
                 MouseArea {
                     width: Theme.itemSizeLarge * 1.2
                     height: Theme.itemSizeLarge * 1.2
                     anchors.verticalCenter: parent.verticalCenter
 
-                        Image {
-                            source: "../assets/icon-s-list.png"
-                            anchors.centerIn: parent
-                            width: parent.width
-                            height: width
-                        }
+                    Image {
+                        source: "../assets/icon-s-list.png"
+                        anchors.centerIn: parent
+                        width: parent.width
+                        height: width
+                    }
 
                     onClicked: {
                         console.log("Кнопка списка нажата")
                     }
                 }
 
-                // Иконка лого
                 MouseArea {
                     width: parent.width * 0.4
                     height: parent.width * 0.1
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.horizontalCenter: parent.horizontalCenter
 
-                        Image {
-                            source: "../assets/miniTechCheck.svg"
-                            width: parent.width
-                            height: parent.height
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            fillMode: Image.PreserveAspectFit
-                        }
-                }
-
-                // Иконка вопросика
-                MouseArea {
-                    width: Theme.itemSizeLarge * 1.2
-                    height: Theme.itemSizeLarge * 1.2
-                    anchors.verticalCenter: parent.verticalCenter
-                    anchors.right: parent.right
-
-                        Image {
-                            source: "../assets/icon-m-question.png"
-                            anchors.centerIn: parent
-                            width: parent.width
-                            height: width
-                        }
-
-                    onClicked: {
-                        console.log("Кнопка вопросика нажата")
+                    Image {
+                        source: "../assets/miniTechCheck.svg"
+                        width: parent.width
+                        height: parent.height
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        fillMode: Image.PreserveAspectFit
                     }
                 }
             }
         }
 
-        // Камера
-        Rectangle {
+        VideoOutput {
+            id: videoOutput
+            source: camera
             anchors.horizontalCenter: parent.horizontalCenter
-            width: parent.width * 0.9
-            height: width * 1.414
-            color: "lightgray"
-            border.color: "gray"
-            border.width: 1
+            width: parent.width * 0.8
+            height: width * 1.1
+            fillMode: VideoOutput.PreserveAspectCrop
+            focus: visible
+            filters: [qrFilter]
+        }
 
-            Image {
-                source: "../assets/scaner_icon.png"
-                width: scaledSize(370)
-                height: width
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: parent.height * 0.2
+        Camera {
+            id: camera
+            captureMode: Camera.CaptureVideo
+            focus {
+                focusMode: CameraFocus.FocusContinuous
+                focusPointMode: CameraFocus.FocusPointAuto
+            }
 
+            imageCapture {
+                onImageSaved: {
+                    photoPath = "file:///" + path
+                    camera.captureMode = Camera.CaptureVideo
+                }
             }
         }
 
@@ -133,7 +179,6 @@ Page {
         }
     }
 
-    // Нижнее меню
     Rectangle {
         id: footer
         width: parent.width
@@ -215,18 +260,7 @@ Page {
                     anchors.horizontalCenter: parent.horizontalCenter
 
                     Label {
-                        text: "Получить"
-                        width: parent.width
-                        horizontalAlignment: Text.AlignHCenter
-                        color: activeMenuIndex === 1 ? activeColor : inactiveColor
-                        font {
-                            family: "Montserrat"
-                            pixelSize: scaledSize(14)
-                        }
-                    }
-
-                    Label {
-                        text: "задание"
+                        text: "Получить \n задание"
                         width: parent.width
                         horizontalAlignment: Text.AlignHCenter
                         color: activeMenuIndex === 1 ? activeColor : inactiveColor

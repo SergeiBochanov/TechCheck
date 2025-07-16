@@ -4,6 +4,8 @@
 #include "listsquery.h"
 #include "appsettings.h"
 #include "fileuploader.h"
+#include "checkinquery.h"
+#include "pdfhelper.h"
 #include "bankquery.h"
 
 int main(int argc, char *argv[])
@@ -17,20 +19,17 @@ int main(int argc, char *argv[])
     QString documentsPath = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
     QNetworkAccessManager* manager = new QNetworkAccessManager();
     AccountQuery* accountQuery = new AccountQuery(manager, view.data());
+    CheckInQuery* checkInQuery = new CheckInQuery(manager, view.data());
     ListsQuery* listsQuery = new ListsQuery(manager, view.data());
     AppSettings* appSettings = new AppSettings(view.data());
     FileUploader* fileUploader = new FileUploader(manager, view.data());
-    BankQuery* bankQuery = new BankQuery(manager, view.data());
-
-    fileUploader->setListsQuery(listsQuery);
 
     view->rootContext()->setContextProperty("documentPath", documentsPath);
-
     view->rootContext()->setContextProperty("accountQuery", accountQuery);
+    view->rootContext()->setContextProperty("checkInQuery", checkInQuery);
     view->rootContext()->setContextProperty("listsQuery", listsQuery);
     view->rootContext()->setContextProperty("appSettings", appSettings);
     view->rootContext()->setContextProperty("fileUploader", fileUploader);
-    view->rootContext()->setContextProperty("bankQuery", bankQuery);
 
     view->setSource(Aurora::Application::pathTo(QStringLiteral("qml/TechCheck.qml")));
     view->show();

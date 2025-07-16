@@ -5,24 +5,33 @@ CONFIG += \
 
 PKGCONFIG += \
 
+QT += multimedia \
+    network
+
 SOURCES += \
     src/accountquery.cpp \
     src/appsettings.cpp \
+    src/camerahandler.cpp \
     src/bankquery.cpp \
     src/fileuploader.cpp \
     src/listsquery.cpp \
-    src/main.cpp \
+    src/checkinquery.cpp \
+    src/pdfhelper.cpp \
+    src/main.cpp
 
 HEADERS += \
     src/accountquery.h \
     src/appsettings.h \
+    src/camerahandler.h \
     src/bankquery.h \
     src/fileuploader.h \
-    src/listsquery.h
+    src/listsquery.h \
+    src/checkinquery.h \
+    src/pdfhelper.h
 
 DISTFILES += \
+    qml/loaders/BottomMenu.qml \
     qml/pages/FolderContentsPage.qml \
-    qml/pages/TempMenu.qml \
     rpm/com.sesia.TechCheck.spec \
 
 AURORAAPP_ICONS = 86x86 108x108 128x128 172x172

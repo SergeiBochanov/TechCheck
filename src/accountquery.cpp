@@ -102,7 +102,31 @@ void AccountQuery::loginUser(const QString &email, const QString &password)
                     settings.setValue("user_email", email);
                     settings.setValue("user_role", role);
 
-                    qDebug() << "User сохранён: ID =" << userId << ", FIO =" << fio;
+                    if (userObj.contains("group_id")) {
+                        int groupId = userObj["group_id"].toInt();
+                        settings.setValue("user_group_id", groupId);
+
+                        QNetworkRequest groupRequest(QUrl(baseUrl() + QString("/get_group/%1").arg(groupId)));
+                        groupRequest.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
+
+                        QNetworkReply* groupReply = manager->get(groupRequest);
+                        connect(groupReply, &QNetworkReply::finished, this, [this, groupReply]() {
+                            QSettings settings;
+                            if (groupReply->error() == QNetworkReply::NoError) {
+                                QByteArray groupResponse = groupReply->readAll();
+                                QJsonDocument groupDoc = QJsonDocument::fromJson(groupResponse);
+                                if (groupDoc.isObject()) {
+                                    QJsonObject groupObj = groupDoc.object();
+                                    QString groupName = groupObj["name"].toString();
+                                    settings.setValue("user_group", groupName);
+                                    qDebug() << "Название группы получено:" << groupName;
+                                }
+                            } else {
+                                qWarning() << "Ошибка при получении группы:" << groupReply->errorString();
+                            }
+                            groupReply->deleteLater();
+                        });
+                    }
 
                     emit loginSuccess(role);
                 } else {
