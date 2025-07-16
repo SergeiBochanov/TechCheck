@@ -13,6 +13,11 @@ class AppSettings : public QObject
     Q_PROPERTY(QString userEmail READ userEmail NOTIFY userEmailChanged)
     Q_PROPERTY(QString userGroup READ userGroup NOTIFY userGroupChanged)
     Q_PROPERTY(QString lastDownloadedFile READ lastDownloadedFile NOTIFY lastDownloadedFileChanged)
+    Q_PROPERTY(QString userGroupId READ userGroup NOTIFY userGroupChanged)
+    Q_PROPERTY(QString roomThemeId    READ roomThemeId    NOTIFY roomThemeIdChanged)
+    Q_PROPERTY(QString roomOwnerId    READ roomOwnerId    NOTIFY roomOwnerIdChanged)
+    Q_PROPERTY(QString roomSubjectId  READ roomSubjectId  NOTIFY roomSubjectIdChanged)
+
 
 public:
     explicit AppSettings(QObject *parent = nullptr);
@@ -23,6 +28,10 @@ public:
     QString userEmail() const;
     QString userGroup() const;
     QString lastDownloadedFile() const;
+    QString userGroupId() const;
+    QString roomThemeId() const;
+    QString roomOwnerId() const;
+    QString roomSubjectId() const;
 
     Q_INVOKABLE void reload();
 
@@ -33,6 +42,10 @@ signals:
     void userEmailChanged();
     void userGroupChanged();
     void lastDownloadedFileChanged();
+    void userGroupIdChanged();
+    void roomThemeIdChanged();
+    void roomOwnerIdChanged();
+    void roomSubjectIdChanged();
 
 private:
     QSettings settings;
