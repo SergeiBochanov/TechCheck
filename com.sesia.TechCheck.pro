@@ -15,6 +15,7 @@ SOURCES += \
     src/fileuploader.cpp \
     src/listsquery.cpp \
     src/main.cpp \
+    src/roomquery.cpp
 
 HEADERS += \
     src/accountquery.h \
@@ -22,7 +23,8 @@ HEADERS += \
     src/bankquery.h \
     src/camerahandler.h \
     src/fileuploader.h \
-    src/listsquery.h
+    src/listsquery.h \
+    src/roomquery.h
 
 DISTFILES += \
     qml/pages/FolderContentsPage.qml \

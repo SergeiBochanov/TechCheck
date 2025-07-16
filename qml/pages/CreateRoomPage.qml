@@ -532,6 +532,41 @@ Page {
     }
 
     Rectangle {
+        id: closeRoomButton
+        width: parent.width * 0.94
+        height: scaledSize(93)
+        radius: scaledSize(24)
+        color: createdRoomCode !== "" ? primaryColor : inactiveColor
+        anchors {
+            horizontalCenter: parent.horizontalCenter
+            bottom: footer.top
+            bottomMargin: scaledSize(135) // отступ над первой кнопкой
+        }
+
+        Label {
+            text: "Закрыть комнату и скачать решения"
+            anchors.centerIn: parent
+            color: "white"
+            opacity: createdRoomCode !== "" ? 1.0 : 0.5
+            font {
+                family: "Montserrat"
+                pixelSize: scaledSize(28)
+                weight: Font.Bold
+            }
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            enabled: createdRoomCode !== ""
+            onClicked: {
+                console.log("Закрываем комнату и скачиваем PDF...");
+                // TODO: Вызови здесь метод для завершения комнаты и скачивания PDF
+                // Например: roomQuery.closeRoomAndDownload(createdRoomCode)
+            }
+        }
+    }
+
+    Rectangle {
         id: footer
         width: parent.width
         height: scaledSize(150)
