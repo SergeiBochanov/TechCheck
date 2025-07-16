@@ -4,28 +4,18 @@
 <context>
     <name>AssignmentViewPage</name>
     <message>
-        <location filename="../qml/pages/AssignmentViewPage.qml" line="23"/>
-        <source>Дискретная математика.
-Контрольная работа №2</source>
+        <location filename="../qml/pages/AssignmentViewPage.qml" line="26"/>
+        <location filename="../qml/pages/AssignmentViewPage.qml" line="32"/>
+        <source>неизвестно</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AssignmentViewPage.qml" line="47"/>
-        <source>Ваш вариант: 24</source>
+        <location filename="../qml/pages/AssignmentViewPage.qml" line="93"/>
+        <source>Время окончания: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AssignmentViewPage.qml" line="57"/>
-        <source>Осталось времени: 00:22:43</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/AssignmentViewPage.qml" line="157"/>
-        <source>Содержание задания</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/pages/AssignmentViewPage.qml" line="170"/>
+        <location filename="../qml/pages/AssignmentViewPage.qml" line="272"/>
         <source>Завершить</source>
         <translation type="unfinished"></translation>
     </message>

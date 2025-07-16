@@ -20,6 +20,8 @@ public:
     Q_INVOKABLE void deleteFile(int fileId);
     Q_INVOKABLE void deleteFolder(int folderId);
     Q_INVOKABLE void getSubject(int subjectId);
+    Q_INVOKABLE void getSubjectFolders(int ownerId, const QString &subjectName);
+
 signals:
     void foldersReceived(const QJsonArray &folders);
     void folderCreated(const QJsonObject &folder);
@@ -28,13 +30,13 @@ signals:
     void fileDeleted();
     void folderDeleted();
     void subjectReceived(const QJsonObject &subject);
+    void subjectFoldersReceived(const QJsonArray &folders);
     void errorOccurred(const QString &errorMsg);
 
 private:
     QNetworkAccessManager* manager;
 
     static QString baseUrl();
-
     void handleNetworkError(QNetworkReply* reply);
 };
 

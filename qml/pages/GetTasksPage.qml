@@ -28,17 +28,44 @@ Page {
             return
         }
 
-        if (roomCode !== "123456") {
-            errorMessage = "Нет комнаты с таким кодом"
+        var userId = appSettings.userId
+        if (!userId || userId <= 0) {
+            errorMessage = "Ошибка: пользователь не авторизован"
             return
         }
 
         errorMessage = ""
-        console.log("Присоединились к комнате с кодом:", roomCode)
+        console.log("Попытка присоединиться к комнате с кодом:", roomCode)
+        roomJoinQuery.joinRoom(roomCode, userId)
     }
 
     function isValidChar(c) {
         return /^[a-zA-Z0-9]$/.test(c)
+    }
+
+    Component.onCompleted: {
+        roomJoinQuery.roomJoinSuccess.connect(function(fileUrl) {
+            console.log("Успешное подключение к комнате. URL файла:", fileUrl)
+            var savePath = StandardPaths.documents + "/assignment_" + Date.now() + ".pdf"
+            fileDownloader.downloadFile(fileUrl, savePath)
+        })
+
+        roomJoinQuery.roomJoinFailed.connect(function(error) {
+            errorMessage = error
+            console.log("Ошибка подключения к комнате:", error)
+        })
+
+        fileDownloader.fileDownloaded.connect(function(localPath) {
+            console.log("Файл успешно загружен:", localPath)
+            pageStack.push(Qt.resolvedUrl("AssignmentViewPage.qml"), {
+                documentPath: "file://" + localPath
+            })
+        })
+
+        fileDownloader.downloadFailed.connect(function(error) {
+            errorMessage = "Ошибка загрузки файла: " + error
+            console.log("Ошибка загрузки файла:", error)
+        })
     }
 
     Rectangle {
@@ -99,8 +126,6 @@ Page {
             leftPadding: Theme.paddingLarge * scaleFactor
             rightPadding: Theme.paddingLarge * scaleFactor
         }
-
-
 
         Item {
             width: parent.width

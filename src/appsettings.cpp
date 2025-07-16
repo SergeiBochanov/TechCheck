@@ -22,6 +22,10 @@ QString AppSettings::userGroup() const {
     return settings.value("user_group", "").toString();
 }
 
+QString AppSettings::lastDownloadedFile() const {
+    return settings.value("lastDownloadedFile", "").toString();
+}
+
 QString AppSettings::userGroupId() const {
     return settings.value("user_group_id", "").toString();
 }
@@ -29,6 +33,7 @@ QString AppSettings::userGroupId() const {
 QString AppSettings::roomThemeId() const {
     return settings.value("room_theme_id", "").toString();
 }
+
 
 QString AppSettings::roomOwnerId() const {
     return settings.value("room_owner_id", "").toString();
@@ -44,6 +49,7 @@ void AppSettings::reload() {
     emit userFioChanged();
     emit userEmailChanged();
     emit userGroupChanged();
+    emit lastDownloadedFileChanged();
     emit userGroupIdChanged();
     emit roomThemeIdChanged();
     emit roomOwnerIdChanged();
