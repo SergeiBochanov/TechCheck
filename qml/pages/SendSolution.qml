@@ -1,6 +1,7 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import Qt.labs.folderlistmodel 2.1
+import org.nemomobile.notifications 1.0
 
 Page {
     id: root
@@ -22,6 +23,31 @@ Page {
                 return true
         }
         return false
+    }
+
+    Notification {
+            id: toast
+            isTransient: true
+            appIcon: "icon-launcher"
+        }
+
+    function showToast(message) {
+        toast.previewBody = message
+        toast.publish()
+    }
+
+    Connections {
+        target: pdfHelper
+
+        onPdfSent: {
+            showToast("Файл отправлен успешно")
+            pageStack.pop()
+            pageStack.push(Qt.resolvedUrl("StudentProfilePage.qml"))
+        }
+
+        onPdfSendError: {
+            showToast(msg)
+        }
     }
 
     Column {
@@ -107,7 +133,7 @@ Page {
                 var urls = [];
                 for (var i = 0; i < fileListModel.count; ++i)
                     urls.push(fileListModel.get(i).fileUrl);
-                PdfHelper.createAndSendPdf(urls);
+                pdfHelper.createAndSendPdf(urls);
             }
         }
     }

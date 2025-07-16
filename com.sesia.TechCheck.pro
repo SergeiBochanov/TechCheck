@@ -11,15 +11,12 @@ QT += multimedia \
 SOURCES += \
     src/accountquery.cpp \
     src/appsettings.cpp \
-    src/bankquery.cpp \
     src/camerahandler.cpp \
     src/bankquery.cpp \
     src/filedownloader.cpp \
     src/fileuploader.cpp \
     src/listsquery.cpp \
-    src/main.cpp \
-    src/roomquery.cpp \
-    src/roomjoinquery.cpp
+    src/roomjoinquery.cpp \
     src/checkinquery.cpp \
     src/pdfhelper.cpp \
     src/roomquery.cpp \
@@ -29,16 +26,14 @@ SOURCES += \
 HEADERS += \
     src/accountquery.h \
     src/appsettings.h \
-    src/bankquery.h \
     src/camerahandler.h \
     src/bankquery.h \
     src/filedownloader.h \
     src/fileuploader.h \
     src/listsquery.h \
     src/checkinquery.h \
-    src/pdfhelper.h
-    src/roomquery.h \
-    src/roomjoinquery.h
+    src/pdfhelper.h \
+    src/roomjoinquery.h \
     src/checkinquery.h \
     src/roomquery.h \
     src/listsquery.h \

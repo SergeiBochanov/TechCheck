@@ -65,7 +65,9 @@ void PdfHelper::createAndSendPdf(const QStringList &urls)
         return;
     }
 
-    QString fileName = fio + "_" + group + ".pdf";
+    QString timePrefix = QTime::currentTime().toString("HHmm");
+    QString fileName = timePrefix + "_" + fio + "_" + group + ".pdf";
+
     QString docsPath = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
     if (docsPath.isEmpty()) {
         emit pdfCreateError("Не удалось получить путь к Documents");

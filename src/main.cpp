@@ -34,6 +34,7 @@ int main(int argc, char *argv[])
     RoomJoinQuery* roomJoinQuery = new RoomJoinQuery(manager, view.data());
     FileDownloader* fileDownloader = new FileDownloader(view.data());
     Downloader* downloader = new Downloader(view.data());
+    PdfHelper* pdfHelper = new PdfHelper(view.data());
 
     fileUploader->setListsQuery(listsQuery);
 
@@ -48,6 +49,7 @@ int main(int argc, char *argv[])
     view->rootContext()->setContextProperty("roomJoinQuery", roomJoinQuery);
     view->rootContext()->setContextProperty("fileDownloader", fileDownloader);
     view->rootContext()->setContextProperty("downloader", downloader);
+    view->rootContext()->setContextProperty("pdfHelper", pdfHelper);
 
     view->setSource(Aurora::Application::pathTo(QStringLiteral("qml/TechCheck.qml")));
     view->show();
