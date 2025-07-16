@@ -9,6 +9,8 @@
 #include "roomjoinquery.h"
 #include "filedownloader.h"
 #include "checkinquery.h"
+#include "pdfhelper.h"
+#include "bankquery.h"
 #include "downloader.h"
 
 int main(int argc, char *argv[])
