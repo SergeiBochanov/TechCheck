@@ -12,6 +12,7 @@ SOURCES += \
     src/accountquery.cpp \
     src/appsettings.cpp \
     src/camerahandler.cpp \
+    src/bankquery.cpp \
     src/fileuploader.cpp \
     src/listsquery.cpp \
     src/checkinquery.cpp \
@@ -22,6 +23,7 @@ HEADERS += \
     src/accountquery.h \
     src/appsettings.h \
     src/camerahandler.h \
+    src/bankquery.h \
     src/fileuploader.h \
     src/listsquery.h \
     src/checkinquery.h \
@@ -29,7 +31,7 @@ HEADERS += \
 
 DISTFILES += \
     qml/loaders/BottomMenu.qml \
-    qml/pages/temp/SendSolution.qml \
+    qml/pages/FolderContentsPage.qml \
     rpm/com.sesia.TechCheck.spec \
 
 AURORAAPP_ICONS = 86x86 108x108 128x128 172x172

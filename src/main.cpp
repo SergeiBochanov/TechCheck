@@ -6,6 +6,7 @@
 #include "fileuploader.h"
 #include "checkinquery.h"
 #include "pdfhelper.h"
+#include "bankquery.h"
 
 int main(int argc, char *argv[])
 {
@@ -22,7 +23,6 @@ int main(int argc, char *argv[])
     ListsQuery* listsQuery = new ListsQuery(manager, view.data());
     AppSettings* appSettings = new AppSettings(view.data());
     FileUploader* fileUploader = new FileUploader(manager, view.data());
-    PdfHelper* pdfHelper = new PdfHelper(view.data());
 
     view->rootContext()->setContextProperty("documentPath", documentsPath);
     view->rootContext()->setContextProperty("accountQuery", accountQuery);
@@ -30,7 +30,6 @@ int main(int argc, char *argv[])
     view->rootContext()->setContextProperty("listsQuery", listsQuery);
     view->rootContext()->setContextProperty("appSettings", appSettings);
     view->rootContext()->setContextProperty("fileUploader", fileUploader);
-    view->rootContext()->setContextProperty("PdfHelper", pdfHelper);
 
     view->setSource(Aurora::Application::pathTo(QStringLiteral("qml/TechCheck.qml")));
     view->show();

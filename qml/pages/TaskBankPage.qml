@@ -13,14 +13,57 @@ Page {
     property color warningColor: "#E72E50"
     property color confirmColor: "#00E64E"
 
-    property int activeMenuIndex: 1
     property bool showDeleteDialog: false
+    property int folderToDeleteId: -1
+    property string currentSubject: ""
 
     property real scaleFactor: Math.min(width / 576, height / 1280)
     property int baseFontSize: 16 * scaleFactor
 
+    property var subjectNames: ({})
+    property bool isLoading: true
+    property int pendingSubjects: 0
+
     function scaledSize(baseSize) {
         return Math.round(baseSize * scaleFactor)
+    }
+
+    function createGroupedModel() {
+        var grouped = {};
+        for (var i = 0; i < foldersModel.count; i++) {
+            var folder = foldersModel.get(i);
+            if (!grouped[folder.subject_id]) {
+                grouped[folder.subject_id] = [];
+            }
+            grouped[folder.subject_id].push(folder);
+        }
+        return Object.keys(grouped).map(function(key) {
+            return { subject_id: key, folders: grouped[key] };
+        });
+    }
+
+    function loadSubjectNames() {
+        var subjectIds = [];
+        for (var i = 0; i < foldersModel.count; i++) {
+            var subjectId = foldersModel.get(i).subject_id;
+            if (subjectIds.indexOf(subjectId) === -1) {
+                subjectIds.push(subjectId);
+            }
+        }
+        pendingSubjects = subjectIds.length;
+
+        if (pendingSubjects === 0) {
+            isLoading = false;
+            return;
+        }
+
+        for (var j = 0; j < subjectIds.length; j++) {
+            bankQuery.getSubject(subjectIds[j]);
+        }
+    }
+
+    ListModel {
+        id: foldersModel
     }
 
     Rectangle {
@@ -33,6 +76,7 @@ Page {
         width: parent.width
         height: scaledSize(120)
         color: primaryColor
+        visible: !isLoading
 
         Label {
             text: "Банк заданий"
@@ -50,122 +94,137 @@ Page {
         }
     }
 
-    Column {
-        id: mainContent
+    Flickable {
+        id: flickable
         width: parent.width * 0.94
+        height: parent.height - header.height - Theme.paddingLarge * scaleFactor
+        contentWidth: width
+        contentHeight: mainContent.height
         anchors {
             top: header.bottom
             topMargin: Theme.paddingLarge * scaleFactor
             horizontalCenter: parent.horizontalCenter
-            bottom: footer.top
         }
-        spacing: Theme.paddingLarge * scaleFactor
+        clip: true
+        visible: !isLoading
 
-        Rectangle {
-            id: taskContainer
+        Column {
+            id: mainContent
             width: parent.width
-            height: scaledSize(296)
-            radius: scaledSize(32)
-            color: secondaryColor
+            spacing: Theme.paddingLarge * scaleFactor
 
-            Column {
-                width: parent.width
-                height: parent.height
+            Repeater {
+                id: subjectsRepeater
+                model: createGroupedModel()
 
-                Item {
-                    width: parent.width
-                    height: scaledSize(80)
-
-                    Label {
-                        id: subjectLabel
-                        text: "Геометрия"
-                        anchors {
-                            left: parent.left
-                            leftMargin: Theme.paddingLarge * scaleFactor
-                            verticalCenter: parent.verticalCenter
-                        }
-                        color: primaryColor
-                        font {
-                            family: "Montserrat"
-                            pixelSize: scaledSize(28)
-                            weight: Font.DemiBold
-                        }
-                    }
-
-                    Row {
-                        anchors {
-                            right: parent.right
-                            rightMargin: Theme.paddingLarge * scaleFactor
-                            verticalCenter: parent.verticalCenter
-                        }
-                        spacing: Theme.paddingMedium * scaleFactor
-
-                        Image {
-                            source: "../assets/edit_icon.png"
-                            width: scaledSize(52)
-                            height: width
-                        }
-
-                        Image {
-                            source: "../assets/trash_icon.png"
-                            width: scaledSize(62)
-                            height: width
-
-                            MouseArea {
-                                anchors.fill: parent
-                                onClicked: showDeleteDialog = true
-                            }
-                        }
-                    }
-
-                    Rectangle {
-                        anchors {
-                            left: parent.left
-                            right: parent.right
-                            bottom: parent.bottom
-                        }
-                        height: scaledSize(4)
-                        color: "#AAC0C0"
-                    }
-                }
-
-                Row {
-                    width: parent.width
-                    height: parent.height - scaledSize(80)
-                    spacing: 0
+                delegate: Rectangle {
+                    width: mainContent.width * 0.98
+                    height: scaledSize(80) + Math.ceil(modelData.folders.length / 3) * (scaledSize(200) + scaledSize(40)) + Theme.paddingLarge * scaleFactor
+                    radius: scaledSize(32)
+                    color: secondaryColor
+                    anchors.horizontalCenter: parent.horizontalCenter
 
                     Column {
-                        width: parent.width / 3
-                        height: parent.height
-                        spacing: (Theme.paddingSmall * scaleFactor)/2
+                        width: parent.width
+                        spacing: Theme.paddingMedium * scaleFactor
 
-                        Image {
-                            source: "../assets/papka.png"
-                            width: scaledSize(141)
-                            height: width
-                            anchors.horizontalCenter: parent.horizontalCenter
-                        }
+                        Item {
+                            width: parent.width
+                            height: scaledSize(80)
 
-                        Label {
-                            text: "КР 05.05.2025"
-                            color: primaryColor
-                            font {
-                                family: "Montserrat"
-                                pixelSize: scaledSize(18)
-                                weight: Font.DemiBold
+                            Label {
+                                text: subjectNames[modelData.subject_id] || "Предмет " + modelData.subject_id
+                                anchors {
+                                    left: parent.left
+                                    leftMargin: Theme.paddingLarge * scaleFactor
+                                    verticalCenter: parent.verticalCenter
+                                }
+                                color: primaryColor
+                                font {
+                                    family: "Montserrat"
+                                    pixelSize: scaledSize(28)
+                                    weight: Font.DemiBold
+                                }
                             }
-                            anchors.horizontalCenter: parent.horizontalCenter
+
+                            Rectangle {
+                                anchors {
+                                    left: parent.left
+                                    right: parent.right
+                                    bottom: parent.bottom
+                                }
+                                height: scaledSize(4)
+                                color: "#AAC0C0"
+                            }
                         }
-                    }
 
-                    Item {
-                        width: parent.width / 3
-                        height: parent.height
-                    }
+                        Column {
+                            width: parent.width
+                            spacing: Theme.paddingLarge * scaleFactor
 
-                    Item {
-                        width: parent.width / 3
-                        height: parent.height
+                            Grid {
+                                width: parent.width
+                                columns: 3
+                                spacing: Theme.paddingMedium * scaleFactor
+
+                                Repeater {
+                                    model: modelData.folders
+                                    delegate: Column {
+                                        width: parent.width / 3 - Theme.paddingMedium * scaleFactor
+                                        spacing: (Theme.paddingSmall * scaleFactor) / 2
+
+                                        Image {
+                                            source: "../assets/papka.png"
+                                            width: scaledSize(141)
+                                            height: width
+                                            anchors.horizontalCenter: parent.horizontalCenter
+
+                                            MouseArea {
+                                                anchors.fill: parent
+                                                onClicked: {
+                                                    var folderPage = pageStack.push(Qt.resolvedUrl("FolderContentsPage.qml"), {
+                                                        folderId: modelData.id,
+                                                        folderName: modelData.name
+                                                    });
+                                                }
+                                            }
+                                        }
+
+                                        Label {
+                                            text: modelData.name
+                                            color: primaryColor
+                                            font {
+                                                family: "Montserrat"
+                                                pixelSize: scaledSize(18)
+                                                weight: Font.DemiBold
+                                            }
+                                            anchors.horizontalCenter: parent.horizontalCenter
+                                        }
+
+                                        Row {
+                                            anchors.horizontalCenter: parent.horizontalCenter
+                                            spacing: Theme.paddingSmall * scaleFactor
+                                            anchors.rightMargin: Theme.paddingMedium * scaleFactor
+
+                                            Image {
+                                                source: "../assets/trash_icon.png"
+                                                width: scaledSize(62)
+                                                height: width
+
+                                                MouseArea {
+                                                    anchors.fill: parent
+                                                    onClicked: {
+                                                        folderToDeleteId = modelData.id;
+                                                        currentSubject = modelData.name;
+                                                        showDeleteDialog = true;
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -175,7 +234,7 @@ Page {
     Rectangle {
         id: deleteDialog
         width: Math.min(parent.width * 0.9, scaledSize(500))
-        height: dialogColumn.height + 2*Theme.paddingLarge * scaleFactor
+        height: dialogColumn.height + 2 * Theme.paddingLarge * scaleFactor
         radius: scaledSize(24)
         color: Qt.rgba(primaryColor.r, primaryColor.g, primaryColor.b, 0.9)
         visible: showDeleteDialog
@@ -184,12 +243,12 @@ Page {
 
         Column {
             id: dialogColumn
-            width: parent.width - 2*Theme.paddingLarge * scaleFactor
+            width: parent.width - 2 * Theme.paddingLarge * scaleFactor
             spacing: Theme.paddingLarge * scaleFactor
             anchors.centerIn: parent
 
             Label {
-                text: "Удалить группу \"" + subjectLabel.text + "\"?"
+                text: "Удалить группу \"" + currentSubject + "\"?"
                 width: parent.width
                 wrapMode: Text.Wrap
                 color: "white"
@@ -232,12 +291,63 @@ Page {
                     MouseArea {
                         anchors.fill: parent
                         onClicked: {
-                            taskContainer.destroy()
-                            showDeleteDialog = false
+                            bankQuery.deleteFolder(folderToDeleteId);
+                            showDeleteDialog = false;
                         }
                     }
                 }
             }
+        }
+    }
+
+    BusyIndicator {
+        anchors.centerIn: parent
+        running: isLoading
+        size: BusyIndicatorSize.Large
+        visible: isLoading
+    }
+
+    Connections {
+        target: bankQuery
+        onFoldersReceived: {
+            foldersModel.clear();
+            for (var i = 0; i < folders.length; i++) {
+                foldersModel.append({
+                    id: folders[i].id,
+                    subject_id: folders[i].subject_id,
+                    name: folders[i].name
+                });
+            }
+            loadSubjectNames();
+        }
+
+        onFolderDeleted: {
+            var ownerId = parseInt(appSettings.userId);
+            if (!isNaN(ownerId)) {
+                bankQuery.getFolders(ownerId);
+            }
+        }
+
+        onSubjectReceived: {
+            if (subject && subject.id !== undefined && subject.name !== undefined) {
+                var updatedNames = subjectNames;
+                updatedNames[subject.id] = subject.name;
+                subjectNames = updatedNames;
+
+                pendingSubjects -= 1;
+
+                if (pendingSubjects === 0) {
+                    isLoading = false;
+                    subjectsRepeater.model = createGroupedModel();
+                }
+            }
+        }
+    }
+
+    Component.onCompleted: {
+        var ownerId = parseInt(appSettings.userId);
+        if (!isNaN(ownerId)) {
+            bankQuery.getFolders(ownerId);
         }
     }
 
@@ -311,7 +421,7 @@ Page {
                 spacing: Theme.paddingSmall * scaleFactor
 
                 Image {
-                    source: "../assets/bank_inactive.png"
+                    source: "../assets/bank_active.png"
                     width: scaledSize(70)
                     height: width
                     anchors.horizontalCenter: parent.horizontalCenter
