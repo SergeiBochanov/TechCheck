@@ -5,7 +5,8 @@ CONFIG += \
 
 PKGCONFIG += \
 
-QT += multimedia
+QT += multimedia \
+    network
 
 SOURCES += \
     src/accountquery.cpp \
@@ -14,6 +15,7 @@ SOURCES += \
     src/fileuploader.cpp \
     src/listsquery.cpp \
     src/checkinquery.cpp \
+    src/pdfhelper.cpp \
     src/main.cpp
 
 HEADERS += \
@@ -22,10 +24,12 @@ HEADERS += \
     src/camerahandler.h \
     src/fileuploader.h \
     src/listsquery.h \
-    src/checkinquery.h
+    src/checkinquery.h \
+    src/pdfhelper.h
 
 DISTFILES += \
     qml/loaders/BottomMenu.qml \
+    qml/pages/temp/SendSolution.qml \
     rpm/com.sesia.TechCheck.spec \
 
 AURORAAPP_ICONS = 86x86 108x108 128x128 172x172
