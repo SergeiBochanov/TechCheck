@@ -1,5 +1,6 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import org.nemomobile.notifications 1.0
 
 Page {
     id: createRoomPage
@@ -26,6 +27,17 @@ Page {
 
     property real scaleFactor: Math.min(width / 576, height / 1280)
     property int baseFontSize: 16 * scaleFactor
+
+    Notification {
+        id: toast
+        isTransient: true
+        appIcon: "icon-launcher"
+    }
+
+    function showToast(message) {
+        toast.previewBody = message
+        toast.publish()
+    }
 
     function scaledSize(baseSize) {
         return Math.round(baseSize * scaleFactor)
@@ -532,6 +544,57 @@ Page {
     }
 
     Rectangle {
+        id: closeRoomButton
+        width: parent.width * 0.94
+        height: scaledSize(93)
+        radius: scaledSize(24)
+        color: createdRoomCode !== "" ? primaryColor : inactiveColor
+        anchors {
+            horizontalCenter: parent.horizontalCenter
+            bottom: footer.top
+            bottomMargin: scaledSize(135) // отступ над первой кнопкой
+        }
+
+        Label {
+            text: "Закрыть комнату и скачать решения"
+            anchors.centerIn: parent
+            color: "white"
+            opacity: createdRoomCode !== "" ? 1.0 : 0.5
+            font {
+                family: "Montserrat"
+                pixelSize: scaledSize(28)
+                weight: Font.Bold
+            }
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            enabled: createdRoomCode !== ""
+            onClicked: {
+                console.log("Закрываем комнату и скачиваем PDF...")
+
+                var code = createdRoomCode
+
+                if (!code) {
+                    showToast("Код комнаты не указан")
+                    return
+                }
+
+                showToast("Запрос информации о комнате...")
+
+                downloader.getFolderIdAndDownload(code, "/home/defaultuser/Documents/", function(success) {
+                    if (success) {
+                        showToast("Загрузка завершена")
+                        pageStack.replace(Qt.resolvedUrl("CreateRoomPage.qml"))
+                    } else {
+                        showToast("Не удалось загрузить архив")
+                    }
+                })
+            }
+        }
+    }
+
+    Rectangle {
         id: footer
         width: parent.width
         height: scaledSize(150)
@@ -606,18 +669,7 @@ Page {
                     anchors.horizontalCenter: parent.horizontalCenter
 
                     Label {
-                        text: "Загрузить"
-                        width: parent.width
-                        horizontalAlignment: Text.AlignHCenter
-                        color: inactiveColor
-                        font {
-                            family: "Montserrat"
-                            pixelSize: scaledSize(14)
-                        }
-                    }
-
-                    Label {
-                        text: "задания"
+                        text: "Загрузить \n задания"
                         width: parent.width
                         horizontalAlignment: Text.AlignHCenter
                         color: inactiveColor
@@ -654,18 +706,7 @@ Page {
                     anchors.horizontalCenter: parent.horizontalCenter
 
                     Label {
-                        text: "Банк"
-                        width: parent.width
-                        horizontalAlignment: Text.AlignHCenter
-                        color: inactiveColor
-                        font {
-                            family: "Montserrat"
-                            pixelSize: scaledSize(14)
-                        }
-                    }
-
-                    Label {
-                        text: "заданий"
+                        text: "Банк \n заданий"
                         width: parent.width
                         horizontalAlignment: Text.AlignHCenter
                         color: inactiveColor
@@ -704,18 +745,7 @@ Page {
                     anchors.horizontalCenter: parent.horizontalCenter
 
                     Label {
-                        text: "Новая"
-                        width: parent.width
-                        horizontalAlignment: Text.AlignHCenter
-                        color: inactiveColor
-                        font {
-                            family: "Montserrat"
-                            pixelSize: scaledSize(14)
-                        }
-                    }
-
-                    Label {
-                        text: "комната"
+                        text: "Новая \n комната"
                         width: parent.width
                         horizontalAlignment: Text.AlignHCenter
                         color: inactiveColor
@@ -754,18 +784,7 @@ Page {
                     anchors.horizontalCenter: parent.horizontalCenter
 
                     Label {
-                        text: "Проверить"
-                        width: parent.width
-                        horizontalAlignment: Text.AlignHCenter
-                        color: inactiveColor
-                        font {
-                            family: "Montserrat"
-                            pixelSize: scaledSize(14)
-                        }
-                    }
-
-                    Label {
-                        text: "решения"
+                        text: "Проверить \n решения"
                         width: parent.width
                         horizontalAlignment: Text.AlignHCenter
                         color: inactiveColor

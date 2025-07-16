@@ -18,6 +18,10 @@ SOURCES += \
     src/main.cpp \
     src/roomquery.cpp \
     src/roomjoinquery.cpp
+    src/checkinquery.cpp \
+    src/roomquery.cpp \
+    src/downloader.cpp \
+    src/main.cpp
 
 HEADERS += \
     src/accountquery.h \
@@ -29,9 +33,12 @@ HEADERS += \
     src/listsquery.h \
     src/roomquery.h \
     src/roomjoinquery.h
+    src/checkinquery.h \
+    src/roomquery.h \
+    src/listsquery.h \
+    src/downloader.h
 
 DISTFILES += \
-    qml/pages/FolderContentsPage.qml \
     rpm/com.sesia.TechCheck.spec \
 
 AURORAAPP_ICONS = 86x86 108x108 128x128 172x172
