@@ -12,17 +12,23 @@ SOURCES += \
     src/appsettings.cpp \
     src/bankquery.cpp \
     src/camerahandler.cpp \
+    src/filedownloader.cpp \
     src/fileuploader.cpp \
     src/listsquery.cpp \
     src/main.cpp \
+    src/roomquery.cpp \
+    src/roomjoinquery.cpp
 
 HEADERS += \
     src/accountquery.h \
     src/appsettings.h \
     src/bankquery.h \
     src/camerahandler.h \
+    src/filedownloader.h \
     src/fileuploader.h \
-    src/listsquery.h
+    src/listsquery.h \
+    src/roomquery.h \
+    src/roomjoinquery.h
 
 DISTFILES += \
     qml/pages/FolderContentsPage.qml \

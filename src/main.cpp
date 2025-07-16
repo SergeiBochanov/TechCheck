@@ -6,6 +6,8 @@
 #include "fileuploader.h"
 #include "bankquery.h"
 #include "roomquery.h"
+#include "roomjoinquery.h"
+#include "filedownloader.h"
 
 int main(int argc, char *argv[])
 {
@@ -23,6 +25,8 @@ int main(int argc, char *argv[])
     FileUploader* fileUploader = new FileUploader(manager, view.data());
     BankQuery* bankQuery = new BankQuery(manager, view.data());
     RoomQuery* roomQuery = new RoomQuery(manager, view.data());
+    RoomJoinQuery* roomJoinQuery = new RoomJoinQuery(manager, view.data());
+    FileDownloader* fileDownloader = new FileDownloader(view.data());
 
     fileUploader->setListsQuery(listsQuery);
 
@@ -34,6 +38,8 @@ int main(int argc, char *argv[])
     view->rootContext()->setContextProperty("fileUploader", fileUploader);
     view->rootContext()->setContextProperty("bankQuery", bankQuery);
     view->rootContext()->setContextProperty("roomQuery", roomQuery);
+    view->rootContext()->setContextProperty("roomJoinQuery", roomJoinQuery);
+    view->rootContext()->setContextProperty("fileDownloader", fileDownloader);
 
     view->setSource(Aurora::Application::pathTo(QStringLiteral("qml/TechCheck.qml")));
     view->show();
