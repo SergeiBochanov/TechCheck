@@ -1,5 +1,5 @@
 Name:       com.sesia.TechCheck
-Summary:    Моё приложение для ОС Аврора
+Summary:    Учебный помощник
 Version:    0.1
 Release:    1
 License:    BSD-3-Clause
@@ -13,7 +13,7 @@ BuildRequires:  pkgconfig(Qt5Qml)
 BuildRequires:  pkgconfig(Qt5Quick)
 
 %description
-Короткое описание моего приложения для ОС Аврора
+Приложение для помощи взаимодействия преподавателей и студентов в учебных заведениях.
 
 %prep
 %autosetup
