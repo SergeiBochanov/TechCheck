@@ -233,7 +233,7 @@ Page {
                 spacing: Theme.paddingSmall * scaleFactor
 
                 Image {
-                    source: "../assets/bank_inactive.png"
+                    source: "../assets/bank_active.png"
                     width: scaledSize(70)
                     height: width
                     anchors.horizontalCenter: parent.horizontalCenter

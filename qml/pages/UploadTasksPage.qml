@@ -638,7 +638,7 @@ Page {
                 spacing: Theme.paddingSmall * scaleFactor
 
                 Image {
-                    source: "../assets/upload_inactive.png"
+                    source: "../assets/upload_active.png"
                     width: scaledSize(70)
                     height: width
                     anchors.horizontalCenter: parent.horizontalCenter

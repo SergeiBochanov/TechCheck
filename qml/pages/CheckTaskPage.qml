@@ -603,7 +603,7 @@ Page {
                 anchors.verticalCenterOffset: scaledSize(7.5)
 
                 Image {
-                    source: "../assets/check_inactive.png"
+                    source: "../assets/check_active.png"
                     width: scaledSize(65)
                     height: width
                     anchors.horizontalCenter: parent.horizontalCenter

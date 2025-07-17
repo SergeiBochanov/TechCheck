@@ -733,7 +733,7 @@ Page {
                 anchors.verticalCenterOffset: -scaledSize(1.5)
 
                 Image {
-                    source: "../assets/room_inactive.png"
+                    source: "../assets/room_active.png"
                     width: scaledSize(75)
                     height: width
                     anchors.horizontalCenter: parent.horizontalCenter
