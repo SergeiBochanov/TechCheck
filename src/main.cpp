@@ -23,7 +23,6 @@ int main(int argc, char *argv[])
 
     QString documentsPath = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
     QNetworkAccessManager* manager = new QNetworkAccessManager();
-
     AccountQuery* accountQuery = new AccountQuery(manager, view.data());
     CheckInQuery* checkInQuery = new CheckInQuery(manager, view.data());
     ListsQuery* listsQuery = new ListsQuery(manager, view.data());

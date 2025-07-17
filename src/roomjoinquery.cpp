@@ -73,7 +73,6 @@ void RoomJoinQuery::joinRoom(const QString &code, int userId)
 
             roomReply->deleteLater();
 
-            // В любом случае — сигнал успешного входа
             emit roomJoinSuccess(downloadUrl);
         });
     });

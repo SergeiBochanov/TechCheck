@@ -53,13 +53,11 @@ Page {
                 font.weight: Font.Bold
             }
 
-            // === PDF Зона управления и просмотра ===
             Column {
                 width: parent.width
                 spacing: Theme.paddingMedium
                 anchors.horizontalCenter: parent.horizontalCenter
 
-                // Кнопки управления
                 Row {
                     spacing: Theme.paddingMedium
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -121,7 +119,7 @@ Page {
                 Rectangle {
                     id: pdfContainer
                     width: parent.width - 2 * Theme.horizontalPageMargin
-                    height: (width / 1.414)  // A4 пропорции
+                    height: (width / 1.414)
                     color: "white"
                     border.color: "gray"
                     border.width: 1
@@ -173,7 +171,6 @@ Page {
                 }
             }
 
-            // === Кнопка Завершить ===
             Rectangle {
                 width: parent.width - 3 * Theme.horizontalPageMargin
                 height: Theme.itemSizeMedium

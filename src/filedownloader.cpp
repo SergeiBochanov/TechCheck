@@ -12,7 +12,6 @@ FileDownloader::FileDownloader(QObject *parent) : QObject(parent) {
 }
 
 void FileDownloader::downloadFile(const QString &url, const QString &fileName) {
-    // Определим, абсолютный ли путь
     if (QDir::isAbsolutePath(fileName)) {
         m_currentFilePath = fileName;
     } else {

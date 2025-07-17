@@ -11,7 +11,7 @@ Page {
     property color inactiveColor: "#888888"
     property color dividerColor: "#E0E0E0"
 
-    property int activeMenuIndex: 3 // Проверить решения активно
+    property int activeMenuIndex: 3
 
     property real scaleFactor: Math.min(width / 576, height / 1280)
     property int baseFontSize: 16 * scaleFactor
@@ -72,7 +72,6 @@ Page {
                 anchors.centerIn: parent
                 spacing: Theme.paddingMedium * scaleFactor
 
-                // Заголовок
                 Item {
                     width: parent.width
                     height: Math.max(headerLabel1.implicitHeight, scaledSize(70))
@@ -104,7 +103,6 @@ Page {
                     }
                 }
 
-                // Список тем
                 Column {
                     width: parent.width
                     spacing: Theme.paddingMedium * 1.4 * scaleFactor
@@ -136,7 +134,6 @@ Page {
                         }
                     }
 
-                    // Отступ снизу
                     Item { width: 1; height: scaledSize(10) }
                 }
             }
@@ -340,11 +337,6 @@ Page {
         }
     }
 
-
-
-
-
-    // Нижнее меню (точно такое же как в оригинале)
     Rectangle {
         id: footer
         width: parent.width

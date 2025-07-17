@@ -39,7 +39,6 @@ void RoomQuery::createRoom(const QString &subjectName,
         int subjectId = QJsonDocument::fromJson(subjectReply->readAll()).object().value("id").toInt();
         qDebug() << "Получен subjectId:" << subjectId;
 
-        // Запрашиваем folder
         QUrl folderUrl("https://practiceserverrepo.onrender.com/folders/" + userId + "/" + folderName);
         QNetworkRequest folderRequest(folderUrl);
         QNetworkReply* folderReply = manager->get(folderRequest);

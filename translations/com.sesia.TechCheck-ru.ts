@@ -15,7 +15,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/pages/AssignmentViewPage.qml" line="185"/>
+        <location filename="../qml/pages/AssignmentViewPage.qml" line="182"/>
         <source>Завершить</source>
         <translation type="unfinished"></translation>
     </message>

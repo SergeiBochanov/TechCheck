@@ -552,7 +552,7 @@ Page {
         anchors {
             horizontalCenter: parent.horizontalCenter
             bottom: footer.top
-            bottomMargin: scaledSize(135) // отступ над первой кнопкой
+            bottomMargin: scaledSize(135)
         }
 
         Label {
